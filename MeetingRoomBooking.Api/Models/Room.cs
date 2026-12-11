@@ -1,5 +1,8 @@
+using System.Text.Json.Serialization;
+
 namespace MeetingRoomBooking.Api.Models;
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum Currency
 {
     UAH,

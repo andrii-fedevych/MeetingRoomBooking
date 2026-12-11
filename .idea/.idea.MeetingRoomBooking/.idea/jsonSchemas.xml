@@ -14,6 +14,9 @@
                   <Item>
                     <option name="path" value="MeetingRoomBookingAPI/appsettings.json" />
                   </Item>
+                  <Item>
+                    <option name="path" value="MeetingRoomBooking.Api/appsettings.json" />
+                  </Item>
                 </list>
               </option>
             </SchemaInfo>

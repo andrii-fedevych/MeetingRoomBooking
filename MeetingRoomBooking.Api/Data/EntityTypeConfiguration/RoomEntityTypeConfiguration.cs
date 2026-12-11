@@ -14,9 +14,10 @@ public class RoomEntityTypeConfiguration : IEntityTypeConfiguration<Room>
         builder.Property(r => r.Name)
             .IsRequired()
             .HasMaxLength(300);
+        builder.Property(r => r.PricePerHour).HasPrecision(18, 2);
         builder.HasData(
-            new Room { Id = 1, Name = "Conference Room A", IsPaid = false},
-            new Room { Id = 2, Name = "Conference Room B", IsPaid = true}
+            new Room { Id = 1, Name = "Conference Room A", IsPaid = false, PricePerHour = 0m, PriceCurrency = Currency.EUR },
+            new Room { Id = 2, Name = "Conference Room B", IsPaid = true, PricePerHour = 20m, PriceCurrency = Currency.EUR }
         );
     }
 }

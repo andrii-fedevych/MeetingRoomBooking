@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using MeetingRoomBooking.Api.Dto.Request;
 using MeetingRoomBooking.Api.Exceptions;
 using MeetingRoomBooking.Api.Services;
@@ -11,13 +12,13 @@ namespace MeetingRoomBooking.Api.Controllers;
 [Route("api/bookings")]
 public class BookingController : ControllerBase
 {
-    private readonly IBookingService _bookingService;
-    private readonly IPaymentService _paymentService;
+    private const int DefaultTestUserId = 2;
 
-    public BookingController(IBookingService bookingService, IPaymentService paymentService)
+    private readonly IBookingService _bookingService;
+
+    public BookingController(IBookingService bookingService)
     {
         _bookingService = bookingService;
-        _paymentService = paymentService;
     }
 
     [HttpPost]
@@ -25,12 +26,16 @@ public class BookingController : ControllerBase
     {
         try
         {
-            var booking = await _bookingService.CreateAsync(dto, ct);
+            var booking = await _bookingService.CreateAsync(dto, CurrentUserId(), ct);
             return CreatedAtAction(nameof(GetById), new { id = booking.Id }, booking);
         }
         catch (ValidationException ex)
         {
             return BadRequest(new { error = ex.Message });
+        }
+        catch (NotFoundRoomException ex)
+        {
+            return NotFound(new { error = ex.Message });
         }
         catch (BookingConflictException ex)
         {
@@ -44,11 +49,17 @@ public class BookingController : ControllerBase
         var booking = await _bookingService.GetByIdAsync(id, ct);
         return booking is null ? NotFound() : Ok(booking);
     }
-    
+
     [HttpPost("{id:int}/cancel")]
     public async Task<IActionResult> Cancel(int id)
     {
         var booking = await _bookingService.CancelAsync(id);
         return booking is null ? NotFound() : Ok(booking);
+    }
+
+    private int CurrentUserId()
+    {
+        var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return int.TryParse(claim, out var id) ? id : DefaultTestUserId;
     }
 }

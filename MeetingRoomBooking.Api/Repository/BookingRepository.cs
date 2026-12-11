@@ -32,19 +32,21 @@ public class BookingRepository : IBookingRepository
 
     public async Task<bool> HasOverlapAsync(int roomId, DateTime startUtc, DateTime endUtc, CancellationToken ct = default)
     {
-        return await _context.Booking.AnyAsync(existing =>
-            existing.RoomId == roomId &&
-            existing.CancelledAtUtc == null &&
-            existing.StartUtc < endUtc &&
-            existing.EndUtc > startUtc, ct);
+        return await _context.Booking
+            .Where(BookingQueries.OccupiesSlot(DateTime.UtcNow))
+            .AnyAsync(existing =>
+                existing.RoomId == roomId &&
+                existing.StartUtc < endUtc &&
+                existing.EndUtc > startUtc, ct);
     }
 
     public async Task<IReadOnlyList<Booking>> GetActiveInRangeAsync(int roomId, DateTime fromUtc, DateTime toUtc, CancellationToken ct = default)
     {
-        return await  _context.Booking
+        return await _context.Booking
+            .AsNoTracking()
+            .Where(BookingQueries.OccupiesSlot(DateTime.UtcNow))
             .Where(existing =>
                 existing.RoomId == roomId &&
-                existing.CancelledAtUtc == null &&
                 existing.StartUtc < toUtc &&
                 existing.EndUtc > fromUtc)
             .OrderBy(existing => existing.StartUtc)
@@ -57,13 +59,31 @@ public class BookingRepository : IBookingRepository
 
         if (booking is null)
             return null;
-        
-        if (booking.CancelledAtUtc is null)
+
+        if (booking.Status is BookingStatus.Confirmed or BookingStatus.PendingPayment)
         {
+            booking.Status = BookingStatus.Cancelled;
             booking.CancelledAtUtc = DateTime.UtcNow;
             await _context.SaveChangesAsync();
         }
 
         return booking;
+    }
+
+    public Task<Booking?> GetByPaymentReferenceAsync(string reference, CancellationToken ct = default)
+    {
+        return _context.Booking.FirstOrDefaultAsync(b => b.PaymentReference == reference, ct);
+    }
+
+    public Task<int> ExpirePendingPaymentsAsync(DateTime nowUtc, CancellationToken ct = default)
+    {
+        return _context.Booking
+            .Where(b => b.Status == BookingStatus.PendingPayment && b.PaymentExpiresAtUtc <= nowUtc)
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Status, BookingStatus.Expired), ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+    {
+        return _context.SaveChangesAsync(ct);
     }
 }

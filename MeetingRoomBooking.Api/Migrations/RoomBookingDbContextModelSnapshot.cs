@@ -30,11 +30,25 @@ namespace MeetingRoomBooking.Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime?>("CancelledAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("EndUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("PaymentCurrency")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PaymentExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PaymentReference")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<int>("RoomId")
                         .HasColumnType("int");
@@ -55,6 +69,10 @@ namespace MeetingRoomBooking.Api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PaymentReference")
+                        .IsUnique()
+                        .HasFilter("[PaymentReference] IS NOT NULL");
+
                     b.HasIndex("UserId");
 
                     b.HasIndex("RoomId", "StartUtc", "EndUtc");
@@ -70,6 +88,9 @@ namespace MeetingRoomBooking.Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -79,10 +100,8 @@ namespace MeetingRoomBooking.Api.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("PricePerHour")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<bool>("isPaid")
-                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 
@@ -95,18 +114,18 @@ namespace MeetingRoomBooking.Api.Migrations
                         new
                         {
                             Id = 1,
+                            IsPaid = false,
                             Name = "Conference Room A",
-                            PriceCurrency = 0,
-                            PricePerHour = 0m,
-                            isPaid = false
+                            PriceCurrency = 3,
+                            PricePerHour = 0m
                         },
                         new
                         {
                             Id = 2,
+                            IsPaid = true,
                             Name = "Conference Room B",
-                            PriceCurrency = 0,
-                            PricePerHour = 0m,
-                            isPaid = true
+                            PriceCurrency = 3,
+                            PricePerHour = 20m
                         });
                 });
 
@@ -123,10 +142,6 @@ namespace MeetingRoomBooking.Api.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
-                    b.Property<decimal>("Money")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -139,14 +154,13 @@ namespace MeetingRoomBooking.Api.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("User");
+                    b.ToTable("Users");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
                             Email = "admin@test.com",
-                            Money = 1000m,
                             PasswordHash = "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121",
                             Role = 1
                         },
@@ -154,7 +168,6 @@ namespace MeetingRoomBooking.Api.Migrations
                         {
                             Id = 2,
                             Email = "user@test.com",
-                            Money = 500m,
                             PasswordHash = "bc5848f227cc161eb5f68dfe98cb13110a9c843ce69e953a88107d865583d397",
                             Role = 0
                         });

@@ -10,4 +10,10 @@ public interface IBookingRepository
     Task<bool> HasOverlapAsync(int roomId, DateTime startUtc, DateTime endUtc, CancellationToken ct = default);
     Task<IReadOnlyList<Booking>> GetActiveInRangeAsync(int roomId, DateTime fromUtc, DateTime toUtc, CancellationToken ct = default);
     Task<Booking?> CancelAsync(int id);
+
+    Task<Booking?> GetByPaymentReferenceAsync(string reference, CancellationToken ct = default);
+
+    Task<int> ExpirePendingPaymentsAsync(DateTime nowUtc, CancellationToken ct = default);
+
+    Task SaveChangesAsync(CancellationToken ct = default);
 }
