@@ -42,12 +42,20 @@ namespace MeetingRoomBooking.Api.Migrations
                     b.Property<DateTime>("StartUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.HasIndex("RoomId", "StartUtc", "EndUtc");
 
@@ -67,6 +75,15 @@ namespace MeetingRoomBooking.Api.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<int>("PriceCurrency")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PricePerHour")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("isPaid")
+                        .HasColumnType("bit");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
@@ -78,12 +95,68 @@ namespace MeetingRoomBooking.Api.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Conference Room A"
+                            Name = "Conference Room A",
+                            PriceCurrency = 0,
+                            PricePerHour = 0m,
+                            isPaid = false
                         },
                         new
                         {
                             Id = 2,
-                            Name = "Conference Room B"
+                            Name = "Conference Room B",
+                            PriceCurrency = 0,
+                            PricePerHour = 0m,
+                            isPaid = true
+                        });
+                });
+
+            modelBuilder.Entity("MeetingRoomBooking.Api.Models.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<decimal>("Money")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("User");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "admin@test.com",
+                            Money = 1000m,
+                            PasswordHash = "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121",
+                            Role = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Email = "user@test.com",
+                            Money = 500m,
+                            PasswordHash = "bc5848f227cc161eb5f68dfe98cb13110a9c843ce69e953a88107d865583d397",
+                            Role = 0
                         });
                 });
 
@@ -95,10 +168,23 @@ namespace MeetingRoomBooking.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("MeetingRoomBooking.Api.Models.User", "User")
+                        .WithMany("Bookings")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Room");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("MeetingRoomBooking.Api.Models.Room", b =>
+                {
+                    b.Navigation("Bookings");
+                });
+
+            modelBuilder.Entity("MeetingRoomBooking.Api.Models.User", b =>
                 {
                     b.Navigation("Bookings");
                 });

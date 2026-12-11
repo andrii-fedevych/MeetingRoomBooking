@@ -11,6 +11,7 @@ public class RoomBookingDbContext : DbContext
 
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<Booking> Booking => Set<Booking>();
+    public DbSet<User> Users => Set<User>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

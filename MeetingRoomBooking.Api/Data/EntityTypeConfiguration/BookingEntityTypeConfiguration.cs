@@ -24,5 +24,10 @@ public class BookingEntityTypeConfiguration : IEntityTypeConfiguration<Booking>
             .OnDelete(DeleteBehavior.Restrict);
         
         builder.HasIndex(b => new {b.RoomId, b.StartUtc, b.EndUtc});
+        
+        builder.HasOne(b => b.Room)
+            .WithMany(b => b.Bookings)
+            .HasForeignKey(b => b.RoomId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

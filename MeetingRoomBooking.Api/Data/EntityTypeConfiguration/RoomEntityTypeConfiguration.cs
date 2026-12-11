@@ -15,8 +15,8 @@ public class RoomEntityTypeConfiguration : IEntityTypeConfiguration<Room>
             .IsRequired()
             .HasMaxLength(300);
         builder.HasData(
-            new Room { Id = 1, Name = "Conference Room A" },
-            new Room { Id = 2, Name = "Conference Room B" }
+            new Room { Id = 1, Name = "Conference Room A", IsPaid = false},
+            new Room { Id = 2, Name = "Conference Room B", IsPaid = true}
         );
     }
 }

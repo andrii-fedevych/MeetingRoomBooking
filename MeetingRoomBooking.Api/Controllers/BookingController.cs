@@ -12,10 +12,12 @@ namespace MeetingRoomBooking.Api.Controllers;
 public class BookingController : ControllerBase
 {
     private readonly IBookingService _bookingService;
+    private readonly IPaymentService _paymentService;
 
-    public BookingController(IBookingService bookingService)
+    public BookingController(IBookingService bookingService, IPaymentService paymentService)
     {
         _bookingService = bookingService;
+        _paymentService = paymentService;
     }
 
     [HttpPost]

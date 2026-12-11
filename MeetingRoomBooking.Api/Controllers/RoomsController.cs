@@ -24,7 +24,9 @@ public class RoomsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetRooms()
     {
-        var response = await _repository.GetAll();
+        var rooms = await _repository.GetAll();
+        var response = rooms.Select(r => new RoomDto(r.Id, 
+            r.Name, r.IsPaid, r.PriceCurrency, r.PricePerHour)).ToList();
         return Ok(response);
     }
     
